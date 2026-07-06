@@ -1,0 +1,13 @@
+# Backend
+backend/target/
+backend/.classpath
+backend/.project
+backend/.settings/
+
+# Frontend
+frontend/node_modules/
+frontend/build/
+
+# General
+.DS_Store
+*.log
