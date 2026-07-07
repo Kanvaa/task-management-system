@@ -1,84 +1,153 @@
 # Task Management System
 
-A full-stack task management application — Spring Boot REST API backend with a React frontend, backed by PostgreSQL.
+A full-stack task management application with **JWT authentication**, **productivity analytics dashboard**, and a **modern glassmorphism UI** — built with Spring Boot + React, deployed on Render + Vercel.
 
-## Features
-- Add a task (title, description, due date, status)
-- View all tasks in a table
-- Update task status (Pending → In Progress → Done)
-- Delete a task
-- Full REST API tested with JUnit + Mockito
+## 🌐 Live Demo
 
-## Tech Stack
-**Backend:** Java, Spring Boot, Spring Data JPA, PostgreSQL, JUnit & Mockito
-**Frontend:** React, HTML, CSS
+| Component | URL |
+|-----------|-----|
+| **Frontend** | [task-management-system-wbzk.vercel.app](https://task-management-system-wbzk.vercel.app) |
+| **Backend API** | [task-management-system-f3zf.onrender.com](https://task-management-system-f3zf.onrender.com/api/tasks) |
 
-## Project Structure
+> **Note:** Render free tier spins down after 15 min of inactivity. First request may take ~30s.
+
+## ✨ Features
+
+- 🔐 **User Authentication** — Register/Login with JWT tokens, password hashing (BCrypt)
+- 📋 **Task Management** — Full CRUD (Create, Read, Update status, Delete)
+- 📊 **Productivity Analytics** — Dashboard with stats, pie chart, and completion rate
+- 🎨 **Modern UI** — Glassmorphism cards, gradient backgrounds, smooth animations
+- 🔒 **User-Scoped Data** — Each user only sees their own tasks
+- 📱 **Responsive Design** — Works on desktop and mobile
+
+## 🛠 Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Backend** | Java 17, Spring Boot 3.2.5, Spring Security, Spring Data JPA |
+| **Auth** | JWT (jjwt 0.12.5), BCrypt password hashing |
+| **Database** | PostgreSQL (production), H2 in-memory (development) |
+| **Frontend** | React 18, React Router v6, Recharts |
+| **Styling** | Plain CSS — glassmorphism, gradients, Inter font |
+| **Testing** | JUnit 5, Mockito (6 tests) |
+| **Deployment** | Render (backend + PostgreSQL), Vercel (frontend) |
+
+## 📁 Project Structure
+
 ```
 task-management-system/
-├── backend/                          → Spring Boot REST API
-│   ├── src/main/java/com/taskmanager/
-│   │   ├── model/          → Task entity, TaskStatus enum
-│   │   ├── repository/     → TaskRepository (Spring Data JPA)
-│   │   ├── service/        → TaskService (business logic)
-│   │   ├── controller/     → TaskController (REST endpoints)
-│   │   └── exception/      → Custom exceptions + global handler
-│   └── src/test/java/com/taskmanager/service/
-│       └── TaskServiceTest.java   → JUnit + Mockito tests
-└── frontend/                        → React UI
-    └── src/
-        ├── api/taskApi.js          → calls to backend
-        ├── components/             → TaskForm, TaskList, TaskItem
-        └── App.js                  → main page
+├── backend/
+│   ├── Dockerfile                          → Docker multi-stage build
+│   ├── Procfile                            → Render start command
+│   ├── pom.xml
+│   └── src/main/java/com/taskmanager/
+│       ├── config/
+│       │   ├── JwtUtil.java                → JWT generation & validation
+│       │   ├── JwtAuthFilter.java          → Request filter for JWT
+│       │   └── SecurityConfig.java         → Spring Security + CORS
+│       ├── controller/
+│       │   ├── AuthController.java         → POST /api/auth/register & /login
+│       │   ├── TaskController.java         → CRUD endpoints (auth required)
+│       │   └── AnalyticsController.java    → GET /api/analytics/summary
+│       ├── model/
+│       │   ├── Task.java                   → Task entity (with userId)
+│       │   ├── TaskStatus.java             → PENDING, IN_PROGRESS, DONE
+│       │   └── User.java                   → User entity
+│       ├── repository/
+│       │   ├── TaskRepository.java
+│       │   └── UserRepository.java
+│       ├── service/
+│       │   ├── TaskService.java            → User-scoped task operations
+│       │   └── AuthService.java            → Register/login logic
+│       └── exception/                      → Custom exceptions + handler
+├── frontend/
+│   ├── vercel.json                         → Vercel SPA config
+│   └── src/
+│       ├── api/taskApi.js                  → API calls with JWT headers
+│       ├── context/AuthContext.js           → Auth state (localStorage)
+│       ├── components/
+│       │   ├── Sidebar.js                  → Navigation sidebar
+│       │   ├── ProtectedRoute.js           → Auth guard
+│       │   ├── TaskForm.js, TaskList.js, TaskItem.js
+│       └── pages/
+│           ├── LoginPage.js                → Login with gradient bg
+│           ├── RegisterPage.js             → Registration (min 6 char pw)
+│           ├── Dashboard.js                → Analytics + charts
+│           └── TasksPage.js                → Task CRUD interface
+├── .env.example                            → All environment variables
+├── netlify.toml                            → Netlify config (alternative)
+└── .gitignore
 ```
 
-## Prerequisites
+## 🚀 Getting Started
+
+### Prerequisites
 - Java 17+
 - Maven
-- Node.js + npm
-- PostgreSQL (running locally)
+- Node.js 18+ & npm
 
-## 1. Set up the database
-```sql
-CREATE DATABASE taskdb;
-```
-Update `backend/src/main/resources/application.properties` with your PostgreSQL username/password.
-
-You don't need to create the `tasks` table manually — Hibernate auto-creates it on first run (`spring.jpa.hibernate.ddl-auto=update`).
-
-## 2. Run the backend
+### 1. Run the Backend
 ```bash
 cd backend
 mvn spring-boot:run
 ```
-Wait for `Tomcat started on port(s): 8080`. Test at `http://localhost:8080/api/tasks` — you should see `[]`.
+Starts on `http://localhost:8080` with H2 in-memory database (dev profile).
 
-Run tests:
-```bash
-mvn test
-```
-
-## 3. Run the frontend
-In a new terminal:
+### 2. Run the Frontend
 ```bash
 cd frontend
 npm install
 npm start
 ```
-Opens `http://localhost:3000` automatically.
+Opens `http://localhost:3000`.
 
-## 4. Use the app
-1. Fill the "Add New Task" form and click **Add Task**.
-2. Task appears in the table below.
-3. Change the dropdown to update status.
-4. Click **Delete** to remove a task.
+### 3. Use the App
+1. **Register** a new account (min 6 character password)
+2. **Login** with your credentials
+3. **Dashboard** — view your productivity stats
+4. **Tasks** — add, update status, delete tasks
+5. **Logout** from the sidebar
 
-## REST API Endpoints
+### Run Tests
+```bash
+cd backend
+mvn test
+```
+All 6 tests should pass (JUnit 5 + Mockito).
+
+## 🔌 REST API
+
+### Auth (no token required)
+| Method | Endpoint | Body | Description |
+|--------|----------|------|-------------|
+| POST | `/api/auth/register` | `{username, email, password}` | Create account, returns JWT |
+| POST | `/api/auth/login` | `{username, password}` | Login, returns JWT |
+
+### Tasks (requires `Authorization: Bearer <token>`)
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | /api/tasks | Get all tasks |
-| GET | /api/tasks/{id} | Get task by ID |
-| POST | /api/tasks | Create a task |
-| PUT | /api/tasks/{id} | Update a task |
-| PATCH | /api/tasks/{id}/status | Update task status |
-| DELETE | /api/tasks/{id} | Delete a task |
+| GET | `/api/tasks` | Get all tasks (user-scoped) |
+| GET | `/api/tasks/{id}` | Get task by ID |
+| POST | `/api/tasks` | Create a task |
+| PUT | `/api/tasks/{id}` | Update a task |
+| PATCH | `/api/tasks/{id}/status` | Update task status |
+| DELETE | `/api/tasks/{id}` | Delete a task |
+
+### Analytics (requires `Authorization: Bearer <token>`)
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/analytics/summary` | Get task stats (total, completed, pending, in-progress, completion rate) |
+
+## 🌍 Deployment
+
+See [.env.example](.env.example) for all required environment variables.
+
+| Platform | Service | Config |
+|----------|---------|--------|
+| **Render** | Backend (Docker) | Root Dir: `backend`, env vars for DB + JWT + CORS |
+| **Render** | PostgreSQL | Free managed instance |
+| **Vercel** | Frontend | Root Dir: `frontend`, env var: `REACT_APP_API_URL` |
+
+## 📜 License
+
+This project is for educational purposes.
