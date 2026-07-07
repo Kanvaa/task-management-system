@@ -150,4 +150,4 @@ See [.env.example](.env.example) for all required environment variables.
 
 ## 📜 License
 
-This project is for educational purposes.
+© 2026 Kanvadithya Ganapathi Tigulla. All rights reserved.
