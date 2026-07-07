@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -39,7 +40,10 @@ public class TaskController {
     }
 
     @PostMapping
-    public ResponseEntity<Task> createTask(@Valid @RequestBody Task task) {
+    public ResponseEntity<?> createTask(@Valid @RequestBody Task task) {
+        if (task.getDueDate() != null && task.getDueDate().isBefore(LocalDate.now())) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Due date cannot be in the past"));
+        }
         Task created = taskService.createTask(task, getAuthenticatedUsername());
         return new ResponseEntity<>(created, HttpStatus.CREATED);
     }

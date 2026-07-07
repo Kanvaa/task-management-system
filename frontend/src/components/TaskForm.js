@@ -5,9 +5,16 @@ function TaskForm({ onAddTask }) {
   const [description, setDescription] = useState('');
   const [dueDate, setDueDate] = useState('');
 
+  const today = new Date().toISOString().split('T')[0];
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!title.trim()) return;
+
+    if (dueDate && dueDate < today) {
+      alert('Due date cannot be in the past');
+      return;
+    }
 
     onAddTask({
       title,
@@ -40,6 +47,7 @@ function TaskForm({ onAddTask }) {
           <input
             id="task-due"
             type="date"
+            min={today}
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
           />
