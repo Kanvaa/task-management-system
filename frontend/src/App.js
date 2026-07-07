@@ -1,61 +1,60 @@
-import React, { useEffect, useState } from 'react';
-import TaskForm from './components/TaskForm';
-import TaskList from './components/TaskList';
-import { getAllTasks, createTask, updateTaskStatus, deleteTask } from './api/taskApi';
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import Sidebar from './components/Sidebar';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import Dashboard from './pages/Dashboard';
+import TasksPage from './pages/TasksPage';
+
+function AppLayout({ children }) {
+  return (
+    <div className="app-layout">
+      <Sidebar />
+      <main className="main-content">
+        {children}
+      </main>
+    </div>
+  );
+}
 
 function App() {
-  const [tasks, setTasks] = useState([]);
-
-  const loadTasks = async () => {
-    try {
-      const data = await getAllTasks();
-      setTasks(data);
-    } catch (err) {
-      console.error('Error loading tasks:', err);
-    }
-  };
-
-  useEffect(() => {
-    loadTasks();
-  }, []);
-
-  const handleAddTask = async (task) => {
-    try {
-      await createTask(task);
-      await loadTasks();
-    } catch (err) {
-      console.error('Error adding task:', err);
-    }
-  };
-
-  const handleStatusChange = async (id, status) => {
-    try {
-      await updateTaskStatus(id, status);
-      await loadTasks();
-    } catch (err) {
-      console.error('Error updating status:', err);
-    }
-  };
-
-  const handleDelete = async (id) => {
-    try {
-      await deleteTask(id);
-      await loadTasks();
-    } catch (err) {
-      console.error('Error deleting task:', err);
-    }
-  };
-
   return (
-    <div className="container">
-      <h1>Task Management System</h1>
-      <TaskForm onAddTask={handleAddTask} />
-      <TaskList
-        tasks={tasks}
-        onStatusChange={handleStatusChange}
-        onDelete={handleDelete}
-      />
-    </div>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          {/* Public routes */}
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+
+          {/* Protected routes with sidebar layout */}
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <Dashboard />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tasks"
+            element={
+              <ProtectedRoute>
+                <AppLayout>
+                  <TasksPage />
+                </AppLayout>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Default redirect */}
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 

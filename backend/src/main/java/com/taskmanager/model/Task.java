@@ -22,6 +22,8 @@ public class Task {
     @Enumerated(EnumType.STRING)
     private TaskStatus status;
 
+    private Long userId;
+
     public Task() {
     }
 
@@ -30,6 +32,14 @@ public class Task {
         this.description = description;
         this.dueDate = dueDate;
         this.status = status;
+    }
+
+    public Task(String title, String description, LocalDate dueDate, TaskStatus status, Long userId) {
+        this.title = title;
+        this.description = description;
+        this.dueDate = dueDate;
+        this.status = status;
+        this.userId = userId;
     }
 
     public Long getId() {
@@ -70,5 +80,13 @@ public class Task {
 
     public void setStatus(TaskStatus status) {
         this.status = status;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 }

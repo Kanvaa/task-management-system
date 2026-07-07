@@ -3,7 +3,9 @@ package com.taskmanager.service;
 import com.taskmanager.exception.TaskNotFoundException;
 import com.taskmanager.model.Task;
 import com.taskmanager.model.TaskStatus;
+import com.taskmanager.model.User;
 import com.taskmanager.repository.TaskRepository;
+import com.taskmanager.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,23 +26,32 @@ class TaskServiceTest {
     @Mock
     private TaskRepository taskRepository;
 
+    @Mock
+    private UserRepository userRepository;
+
     @InjectMocks
     private TaskService taskService;
 
     private Task sampleTask;
+    private User sampleUser;
 
     @BeforeEach
     void setUp() {
         sampleTask = new Task("Write report", "Quarterly report", null, TaskStatus.PENDING);
         sampleTask.setId(1L);
+        sampleTask.setUserId(1L);
+
+        sampleUser = new User("testuser", "test@example.com", "password123");
+        sampleUser.setId(1L);
     }
 
     @Test
     void createTask_setsDefaultStatusWhenNull() {
         Task newTask = new Task("New task", "desc", null, null);
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(sampleUser));
         when(taskRepository.save(any(Task.class))).thenReturn(newTask);
 
-        Task result = taskService.createTask(newTask);
+        Task result = taskService.createTask(newTask, "testuser");
 
         assertEquals(TaskStatus.PENDING, result.getStatus());
         verify(taskRepository, times(1)).save(newTask);
@@ -64,20 +75,22 @@ class TaskServiceTest {
 
     @Test
     void getAllTasks_returnsListFromRepository() {
-        when(taskRepository.findAll()).thenReturn(List.of(sampleTask));
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(sampleUser));
+        when(taskRepository.findByUserId(1L)).thenReturn(List.of(sampleTask));
 
-        List<Task> result = taskService.getAllTasks();
+        List<Task> result = taskService.getAllTasks("testuser");
 
         assertEquals(1, result.size());
-        verify(taskRepository, times(1)).findAll();
+        verify(taskRepository, times(1)).findByUserId(1L);
     }
 
     @Test
     void updateStatus_updatesAndSaves() {
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(sampleUser));
         when(taskRepository.findById(1L)).thenReturn(Optional.of(sampleTask));
         when(taskRepository.save(any(Task.class))).thenReturn(sampleTask);
 
-        Task result = taskService.updateStatus(1L, TaskStatus.DONE);
+        Task result = taskService.updateStatus(1L, TaskStatus.DONE, "testuser");
 
         assertEquals(TaskStatus.DONE, result.getStatus());
         verify(taskRepository, times(1)).save(sampleTask);
@@ -85,8 +98,9 @@ class TaskServiceTest {
 
     @Test
     void deleteTask_throwsException_whenNotFound() {
+        when(userRepository.findByUsername("testuser")).thenReturn(Optional.of(sampleUser));
         when(taskRepository.findById(5L)).thenReturn(Optional.empty());
 
-        assertThrows(TaskNotFoundException.class, () -> taskService.deleteTask(5L));
+        assertThrows(TaskNotFoundException.class, () -> taskService.deleteTask(5L, "testuser"));
     }
 }

@@ -23,24 +23,41 @@ function TaskForm({ onAddTask }) {
 
   return (
     <form className="task-form" onSubmit={handleSubmit}>
-      <h3>Add New Task</h3>
-      <input
-        type="text"
-        placeholder="Task title"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
-      <textarea
-        placeholder="Description"
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-      />
-      <input
-        type="date"
-        value={dueDate}
-        onChange={(e) => setDueDate(e.target.value)}
-      />
-      <button type="submit">Add Task</button>
+      <h3>✨ Add New Task</h3>
+      <div className="task-form-grid">
+        <div className="form-group">
+          <label htmlFor="task-title">Title</label>
+          <input
+            id="task-title"
+            type="text"
+            placeholder="What needs to be done?"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </div>
+        <div className="form-group">
+          <label htmlFor="task-due">Due Date</label>
+          <input
+            id="task-due"
+            type="date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+          />
+        </div>
+      </div>
+      <div className="form-group">
+        <label htmlFor="task-desc">Description</label>
+        <textarea
+          id="task-desc"
+          placeholder="Add some details..."
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          rows="3"
+        />
+      </div>
+      <button type="submit" className="btn-primary">
+        ➕ Add Task
+      </button>
     </form>
   );
 }
