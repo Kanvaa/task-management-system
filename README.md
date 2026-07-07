@@ -1,6 +1,6 @@
 # Task Management System
 
-A full-stack task management application with **JWT authentication**, **productivity analytics dashboard**, and a **modern glassmorphism UI** — built with Spring Boot + React, deployed on Render + Vercel.
+A full-stack task management application with **user authentication**, **productivity analytics**, and a **modern UI** — built with Spring Boot + React, deployed on Render + Vercel.
 
 ## 🌐 Live Demo
 
@@ -13,69 +13,72 @@ A full-stack task management application with **JWT authentication**, **producti
 
 ## ✨ Features
 
-- 🔐 **User Authentication** — Register/Login with JWT tokens, password hashing (BCrypt)
-- 📋 **Task Management** — Full CRUD (Create, Read, Update status, Delete)
-- 📊 **Productivity Analytics** — Dashboard with stats, pie chart, and completion rate
-- 🎨 **Modern UI** — Glassmorphism cards, gradient backgrounds, smooth animations
+- 🔐 **User Authentication** — Register & Login with JWT tokens, encrypted passwords
+- 📋 **Task Management** — Create, Read, Update status, Delete tasks
+- 📊 **Productivity Analytics** — Dashboard with task stats, pie chart, and completion rate
+- 🎨 **Modern UI** — Clean design with smooth animations and responsive layout
 - 🔒 **User-Scoped Data** — Each user only sees their own tasks
-- 📱 **Responsive Design** — Works on desktop and mobile
 
 ## 🛠 Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
-| **Backend** | Java 17, Spring Boot 3.2.5, Spring Security, Spring Data JPA |
-| **Auth** | JWT (jjwt 0.12.5), BCrypt password hashing |
-| **Database** | PostgreSQL (production), H2 in-memory (development) |
-| **Frontend** | React 18, React Router v6, Recharts |
-| **Styling** | Plain CSS — glassmorphism, gradients, Inter font |
-| **Testing** | JUnit 5, Mockito (6 tests) |
-| **Deployment** | Render (backend + PostgreSQL), Vercel (frontend) |
+**Backend:**
+- Java 17, Spring Boot 3.2.5, Spring Security, Spring Data JPA
+- JWT (JSON Web Tokens) for authentication
+- BCrypt for password hashing
+- PostgreSQL (production), H2 in-memory (development)
+- JUnit 5 + Mockito for testing
+
+**Frontend:**
+- React 18, React Router v6
+- Recharts (for pie chart on dashboard)
+- Plain CSS (custom styling, no UI library)
+
+**Deployment:**
+- Render (backend + managed PostgreSQL)
+- Vercel (frontend)
 
 ## 📁 Project Structure
 
 ```
 task-management-system/
 ├── backend/
-│   ├── Dockerfile                          → Docker multi-stage build
-│   ├── Procfile                            → Render start command
+│   ├── Dockerfile
+│   ├── Procfile
 │   ├── pom.xml
 │   └── src/main/java/com/taskmanager/
 │       ├── config/
-│       │   ├── JwtUtil.java                → JWT generation & validation
-│       │   ├── JwtAuthFilter.java          → Request filter for JWT
-│       │   └── SecurityConfig.java         → Spring Security + CORS
+│       │   ├── JwtUtil.java                → JWT token generation & validation
+│       │   ├── JwtAuthFilter.java          → Extracts JWT from request headers
+│       │   └── SecurityConfig.java         → Security rules & CORS config
 │       ├── controller/
-│       │   ├── AuthController.java         → POST /api/auth/register & /login
-│       │   ├── TaskController.java         → CRUD endpoints (auth required)
-│       │   └── AnalyticsController.java    → GET /api/analytics/summary
+│       │   ├── AuthController.java         → Register & Login endpoints
+│       │   ├── TaskController.java         → Task CRUD endpoints
+│       │   └── AnalyticsController.java    → Task stats endpoint
 │       ├── model/
-│       │   ├── Task.java                   → Task entity (with userId)
+│       │   ├── Task.java                   → Task entity
 │       │   ├── TaskStatus.java             → PENDING, IN_PROGRESS, DONE
 │       │   └── User.java                   → User entity
 │       ├── repository/
 │       │   ├── TaskRepository.java
 │       │   └── UserRepository.java
 │       ├── service/
-│       │   ├── TaskService.java            → User-scoped task operations
-│       │   └── AuthService.java            → Register/login logic
-│       └── exception/                      → Custom exceptions + handler
+│       │   ├── TaskService.java            → Task business logic
+│       │   └── AuthService.java            → Auth business logic
+│       └── exception/                      → Custom exceptions & handler
 ├── frontend/
-│   ├── vercel.json                         → Vercel SPA config
 │   └── src/
-│       ├── api/taskApi.js                  → API calls with JWT headers
-│       ├── context/AuthContext.js           → Auth state (localStorage)
+│       ├── api/taskApi.js                  → API calls with auth headers
+│       ├── context/AuthContext.js           → Auth state management
 │       ├── components/
 │       │   ├── Sidebar.js                  → Navigation sidebar
-│       │   ├── ProtectedRoute.js           → Auth guard
+│       │   ├── ProtectedRoute.js           → Redirects to login if not authenticated
 │       │   ├── TaskForm.js, TaskList.js, TaskItem.js
 │       └── pages/
-│           ├── LoginPage.js                → Login with gradient bg
-│           ├── RegisterPage.js             → Registration (min 6 char pw)
-│           ├── Dashboard.js                → Analytics + charts
+│           ├── LoginPage.js
+│           ├── RegisterPage.js
+│           ├── Dashboard.js                → Analytics with charts
 │           └── TasksPage.js                → Task CRUD interface
-├── .env.example                            → All environment variables
-├── netlify.toml                            → Netlify config (alternative)
+├── .env.example                            → Environment variables template
 └── .gitignore
 ```
 
@@ -102,10 +105,10 @@ npm start
 Opens `http://localhost:3000`.
 
 ### 3. Use the App
-1. **Register** a new account (min 6 character password)
+1. **Register** a new account (minimum 6 character password)
 2. **Login** with your credentials
-3. **Dashboard** — view your productivity stats
-4. **Tasks** — add, update status, delete tasks
+3. **Dashboard** — view your productivity stats and charts
+4. **Tasks** — add, update status, and delete tasks
 5. **Logout** from the sidebar
 
 ### Run Tests
@@ -113,30 +116,30 @@ Opens `http://localhost:3000`.
 cd backend
 mvn test
 ```
-All 6 tests should pass (JUnit 5 + Mockito).
+All 6 tests should pass.
 
 ## 🔌 REST API
 
-### Auth (no token required)
+### Auth Endpoints (no token required)
 | Method | Endpoint | Body | Description |
 |--------|----------|------|-------------|
 | POST | `/api/auth/register` | `{username, email, password}` | Create account, returns JWT |
 | POST | `/api/auth/login` | `{username, password}` | Login, returns JWT |
 
-### Tasks (requires `Authorization: Bearer <token>`)
+### Task Endpoints (requires `Authorization: Bearer <token>`)
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/tasks` | Get all tasks (user-scoped) |
+| GET | `/api/tasks` | Get all tasks for logged-in user |
 | GET | `/api/tasks/{id}` | Get task by ID |
 | POST | `/api/tasks` | Create a task |
 | PUT | `/api/tasks/{id}` | Update a task |
 | PATCH | `/api/tasks/{id}/status` | Update task status |
 | DELETE | `/api/tasks/{id}` | Delete a task |
 
-### Analytics (requires `Authorization: Bearer <token>`)
+### Analytics Endpoint (requires `Authorization: Bearer <token>`)
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/analytics/summary` | Get task stats (total, completed, pending, in-progress, completion rate) |
+| GET | `/api/analytics/summary` | Get task counts and completion rate |
 
 ## 🌍 Deployment
 
@@ -145,7 +148,7 @@ See [.env.example](.env.example) for all required environment variables.
 | Platform | Service | Config |
 |----------|---------|--------|
 | **Render** | Backend (Docker) | Root Dir: `backend`, env vars for DB + JWT + CORS |
-| **Render** | PostgreSQL | Free managed instance |
+| **Render** | PostgreSQL | Free managed database |
 | **Vercel** | Frontend | Root Dir: `frontend`, env var: `REACT_APP_API_URL` |
 
 ## 📜 License
