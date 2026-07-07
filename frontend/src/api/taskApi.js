@@ -3,8 +3,14 @@ const BASE_URL = process.env.REACT_APP_API_URL
   : 'http://localhost:8080/api/tasks';
 
 export async function getAllTasks() {
-  const res = await fetch(BASE_URL);
-  return res.json();
+  try {
+    const res = await fetch(BASE_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    console.error('Failed to fetch tasks:', err);
+    return [];
+  }
 }
 
 export async function createTask(task) {
@@ -13,6 +19,7 @@ export async function createTask(task) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(task),
   });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
 
@@ -22,9 +29,11 @@ export async function updateTaskStatus(id, status) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ status }),
   });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
 
 export async function deleteTask(id) {
-  await fetch(`${BASE_URL}/${id}`, { method: 'DELETE' });
+  const res = await fetch(`${BASE_URL}/${id}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }

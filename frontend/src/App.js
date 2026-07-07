@@ -7,8 +7,12 @@ function App() {
   const [tasks, setTasks] = useState([]);
 
   const loadTasks = async () => {
-    const data = await getAllTasks();
-    setTasks(data);
+    try {
+      const data = await getAllTasks();
+      setTasks(data);
+    } catch (err) {
+      console.error('Error loading tasks:', err);
+    }
   };
 
   useEffect(() => {
@@ -16,18 +20,30 @@ function App() {
   }, []);
 
   const handleAddTask = async (task) => {
-    await createTask(task);
-    loadTasks();
+    try {
+      await createTask(task);
+      await loadTasks();
+    } catch (err) {
+      console.error('Error adding task:', err);
+    }
   };
 
   const handleStatusChange = async (id, status) => {
-    await updateTaskStatus(id, status);
-    loadTasks();
+    try {
+      await updateTaskStatus(id, status);
+      await loadTasks();
+    } catch (err) {
+      console.error('Error updating status:', err);
+    }
   };
 
   const handleDelete = async (id) => {
-    await deleteTask(id);
-    loadTasks();
+    try {
+      await deleteTask(id);
+      await loadTasks();
+    } catch (err) {
+      console.error('Error deleting task:', err);
+    }
   };
 
   return (
