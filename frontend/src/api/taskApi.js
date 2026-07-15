@@ -30,7 +30,7 @@ export async function authRegister(username, email, password) {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || `Registration failed (HTTP ${res.status})`);
+    throw new Error(err.error || err.message || `Registration failed (HTTP ${res.status})`);
   }
   return res.json();
 }
@@ -43,7 +43,7 @@ export async function authLogin(username, password) {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.message || `Login failed (HTTP ${res.status})`);
+    throw new Error(err.error || err.message || `Login failed (HTTP ${res.status})`);
   }
   return res.json();
 }
