@@ -9,6 +9,17 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Warm up the backend server immediately on app load (Render free tier spin-up)
+    const warmUpBackend = async () => {
+      try {
+        const BASE_URL = `${process.env.REACT_APP_API_URL || 'https://task-management-system-f3zf.onrender.com'}`;
+        await fetch(`${BASE_URL}/api/auth/ping`);
+      } catch (err) {
+        // Silent catch: just for warming up the server
+      }
+    };
+    warmUpBackend();
+
     const savedToken = localStorage.getItem('token');
     const savedUsername = localStorage.getItem('username');
     if (savedToken) {

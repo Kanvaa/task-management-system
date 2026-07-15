@@ -8,6 +8,7 @@ function RegisterPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showWarmupMessage, setShowWarmupMessage] = useState(false);
   const { register } = useAuth();
   const navigate = useNavigate();
 
@@ -23,13 +24,23 @@ function RegisterPage() {
       return;
     }
     setLoading(true);
+    setShowWarmupMessage(false);
+
+    // Set a timer to show warmup message if request takes more than 2.5 seconds
+    const timer = setTimeout(() => {
+      setShowWarmupMessage(true);
+    }, 2500);
+
     try {
       await register(username, email, password);
+      clearTimeout(timer);
       navigate('/dashboard');
     } catch (err) {
+      clearTimeout(timer);
       setError(err.message || 'Registration failed. Please try again.');
     } finally {
       setLoading(false);
+      setShowWarmupMessage(false);
     }
   };
 
@@ -42,6 +53,12 @@ function RegisterPage() {
           <p>Join us and start managing your tasks</p>
         </div>
         {error && <div className="auth-error">{error}</div>}
+        {showWarmupMessage && (
+          <div className="auth-warning">
+            <span className="warning-icon">⚡</span>
+            <span>Waking up backend server. Please wait, this can take up to 30 seconds...</span>
+          </div>
+        )}
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label htmlFor="reg-username">Username</label>

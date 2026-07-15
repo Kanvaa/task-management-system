@@ -6,14 +6,20 @@ import { getAllTasks, createTask, updateTaskStatus, deleteTask } from '../api/ta
 function TasksPage() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [showWarmupMessage, setShowWarmupMessage] = useState(false);
 
   const loadTasks = async () => {
+    const timer = setTimeout(() => {
+      setShowWarmupMessage(true);
+    }, 2500);
+
     try {
       const data = await getAllTasks();
       setTasks(data);
     } catch (err) {
       console.error('Error loading tasks:', err);
     } finally {
+      clearTimeout(timer);
       setLoading(false);
     }
   };
@@ -54,6 +60,11 @@ function TasksPage() {
       <div className="dashboard-loading">
         <div className="spinner"></div>
         <p>Loading tasks...</p>
+        {showWarmupMessage && (
+          <p className="warmup-helper">
+            ⚡ Waking up backend server (Render free tier spin-up can take up to 30s)
+          </p>
+        )}
       </div>
     );
   }

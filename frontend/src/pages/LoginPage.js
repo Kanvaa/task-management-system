@@ -7,6 +7,7 @@ function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showWarmupMessage, setShowWarmupMessage] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -18,13 +19,23 @@ function LoginPage() {
       return;
     }
     setLoading(true);
+    setShowWarmupMessage(false);
+
+    // Set a timer to show warmup message if request takes more than 2.5 seconds
+    const timer = setTimeout(() => {
+      setShowWarmupMessage(true);
+    }, 2500);
+
     try {
       await login(username, password);
+      clearTimeout(timer);
       navigate('/dashboard');
     } catch (err) {
+      clearTimeout(timer);
       setError(err.message || 'Login failed. Please try again.');
     } finally {
       setLoading(false);
+      setShowWarmupMessage(false);
     }
   };
 
@@ -37,6 +48,12 @@ function LoginPage() {
           <p>Sign in to your account</p>
         </div>
         {error && <div className="auth-error">{error}</div>}
+        {showWarmupMessage && (
+          <div className="auth-warning">
+            <span className="warning-icon">⚡</span>
+            <span>Waking up backend server. Please wait, this can take up to 30 seconds...</span>
+          </div>
+        )}
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label htmlFor="login-username">Username</label>

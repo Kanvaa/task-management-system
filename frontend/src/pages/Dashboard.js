@@ -11,8 +11,13 @@ const COLORS = {
 function Dashboard() {
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showWarmupMessage, setShowWarmupMessage] = useState(false);
 
   useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowWarmupMessage(true);
+    }, 2500);
+
     const fetchAnalytics = async () => {
       try {
         const data = await getAnalytics();
@@ -20,10 +25,13 @@ function Dashboard() {
       } catch (err) {
         console.error('Failed to load analytics:', err);
       } finally {
+        clearTimeout(timer);
         setLoading(false);
       }
     };
     fetchAnalytics();
+
+    return () => clearTimeout(timer);
   }, []);
 
   if (loading) {
@@ -31,6 +39,11 @@ function Dashboard() {
       <div className="dashboard-loading">
         <div className="spinner"></div>
         <p>Loading analytics...</p>
+        {showWarmupMessage && (
+          <p className="warmup-helper">
+            ⚡ Waking up backend server (Render free tier spin-up can take up to 30s)
+          </p>
+        )}
       </div>
     );
   }

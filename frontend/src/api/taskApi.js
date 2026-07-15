@@ -1,4 +1,4 @@
-const BASE_URL = `${process.env.REACT_APP_API_URL || 'http://localhost:8080'}`;
+const BASE_URL = `${process.env.REACT_APP_API_URL || 'https://task-management-system-f3zf.onrender.com'}`;
 
 function getToken() {
   return localStorage.getItem('token');
@@ -10,6 +10,14 @@ function authHeaders() {
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
+}
+
+function handleUnauthorized() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('username');
+  if (!window.location.pathname.includes('/login') && !window.location.pathname.includes('/register')) {
+    window.location.href = '/login';
+  }
 }
 
 // ─── Auth ────────────────────────────────────────────────
@@ -47,6 +55,10 @@ export async function getAllTasks() {
     const res = await fetch(`${BASE_URL}/api/tasks`, {
       headers: authHeaders(),
     });
+    if (res.status === 401 || res.status === 403) {
+      handleUnauthorized();
+      throw new Error('Unauthorized');
+    }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
   } catch (err) {
@@ -61,6 +73,10 @@ export async function createTask(task) {
     headers: authHeaders(),
     body: JSON.stringify(task),
   });
+  if (res.status === 401 || res.status === 403) {
+    handleUnauthorized();
+    throw new Error('Unauthorized');
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
@@ -71,6 +87,10 @@ export async function updateTaskStatus(id, status) {
     headers: authHeaders(),
     body: JSON.stringify({ status }),
   });
+  if (res.status === 401 || res.status === 403) {
+    handleUnauthorized();
+    throw new Error('Unauthorized');
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
@@ -80,6 +100,10 @@ export async function deleteTask(id) {
     method: 'DELETE',
     headers: authHeaders(),
   });
+  if (res.status === 401 || res.status === 403) {
+    handleUnauthorized();
+    throw new Error('Unauthorized');
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 }
 
@@ -89,6 +113,10 @@ export async function getAnalytics() {
   const res = await fetch(`${BASE_URL}/api/analytics/summary`, {
     headers: authHeaders(),
   });
+  if (res.status === 401 || res.status === 403) {
+    handleUnauthorized();
+    throw new Error('Unauthorized');
+  }
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
